@@ -1,20 +1,24 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Paithal Clinic — website
 
-# Run and deploy your AI Studio app
+Paediatric clinic website for **Paithal Clinic, Cherthala** (Dr. Neethu Mohan, MBBS, DNB Paediatrics).
 
-This contains everything you need to run your app locally.
+Built with React 19, Vite, Tailwind CSS v4, Motion and Lenis smooth scrolling.
 
-View your app in AI Studio: https://ai.studio/apps/63a758d1-f010-4418-8104-cbdf989a8580
+## Design
+- Layered parallax hero (scroll + mouse depth), word-by-word headline reveal
+- Scroll-linked text highlight in "Who we are"
+- Sticky doctor portrait with inner image parallax
+- Pinned horizontal-scroll services rail on desktop (stacked cards on mobile)
+- Kinetic "Evening OPD" type band, parallax footer wordmark
+- Appointment form opens WhatsApp with the details pre-filled
+- Respects `prefers-reduced-motion`
 
-## Run Locally
+## Run locally
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # output in dist/
+```
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Edit content
+All clinic details (phone, address, hours, services, qualifications, images) live in `src/data.ts`.
