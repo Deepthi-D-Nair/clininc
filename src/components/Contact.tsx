@@ -1,156 +1,94 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
-import { Phone, MapPin, Clock, ArrowUpRight, Hospital, MessageCircle } from 'lucide-react';
-import { CLINIC, EXPERIENCE, NAV, WHATSAPP_TEXT, whatsappUrl } from '../data';
+import { CLINIC, EXPERIENCE, NAV, openWhatsApp, whatsappUrl } from '../data';
 import { scrollToId } from '../smooth';
+import { FadeUp, Label, Magnetic, Reveal } from './ui';
 
-export function HoursBand() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const x1 = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['10%', '-25%']);
-  const x2 = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-25%', '5%']);
-  const r = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-20, 60]);
-
+export function Marquee() {
+  const t = ['Evening OPD', 'Monday — Saturday', '5:00 — 7:00 PM', 'Cherthala, Kerala'];
   return (
-    <section ref={ref} className="relative overflow-hidden bg-cream py-24 md:py-32">
-      <motion.p style={{ x: x1 }} className="whitespace-nowrap font-serif text-[16vw] font-semibold italic leading-none tracking-[-0.04em] text-primary">
-        Evening OPD · {CLINIC.hoursShort} ·
-      </motion.p>
-      <motion.p style={{ x: x2, ['--stroke' as string]: '#ff8a5c' }} className="text-outline whitespace-nowrap font-serif text-[16vw] font-semibold leading-none tracking-[-0.04em]">
-        Monday to Saturday ·
-      </motion.p>
-
-      <div className="relative mx-auto mt-14 grid max-w-6xl gap-5 px-5 md:grid-cols-3 md:px-8">
-        <motion.div style={{ rotate: r }} className="pointer-events-none absolute -top-24 right-10 hidden text-7xl md:block" aria-hidden>
-          🎈
-        </motion.div>
-        {[
-          { icon: Clock, title: 'Paithal Clinic', lines: [CLINIC.hours, CLINIC.closed], bg: 'bg-sky' },
-          { icon: Hospital, title: EXPERIENCE.current.hospital, lines: [EXPERIENCE.current.hours, EXPERIENCE.current.role], bg: 'bg-mint' },
-          { icon: Phone, title: 'Call ahead', lines: [CLINIC.phoneDisplay, 'Tap to call the clinic'], bg: 'bg-butter', href: `tel:${CLINIC.phoneTel}` },
-        ].map((c, i) => {
-          const Inner = (
-            <>
-              <c.icon className="text-primary" size={26} />
-              <p className="mt-8 font-serif text-2xl font-semibold text-primary">{c.title}</p>
-              {c.lines.map((l) => (
-                <p key={l} className="mt-1 text-base font-medium text-primary/70">{l}</p>
-              ))}
-            </>
-          );
-          return (
-            <motion.div
-              key={c.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.6 }}
-              className={`rounded-[32px] p-8 ${c.bg}`}
-            >
-              {c.href ? <a href={c.href} className="block">{Inner}</a> : Inner}
-            </motion.div>
-          );
-        })}
+    <div className="overflow-hidden border-y border-ivory/10 bg-navy-2 py-8 text-ivory">
+      <div className="animate-marquee flex w-max">
+        {[0, 1].map((k) => (
+          <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
+            {[...t, ...t].map((s, i) => (
+              <span key={i} className="flex items-center font-serif text-5xl md:text-7xl">
+                <span className={i % 2 ? 'outline-text italic' : ''}>{s}</span>
+                <span className="mx-10 text-2xl text-gold">✦</span>
+              </span>
+            ))}
+          </div>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }
 
 export default function Contact() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start start'] });
+  const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.86, 1]);
+  const radius = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [40, 0]);
+
+  const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CLINIC.mapQuery)}`;
+
   return (
-    <section id="contact" className="relative overflow-hidden bg-ink py-24 text-white md:py-32">
-      <div className="pointer-events-none absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-sky-deep/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-peach-deep/20 blur-3xl" />
-
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-5 md:px-8 lg:grid-cols-2">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-[.25em] text-butter">Get in touch</span>
-          <h2 className="mt-5 font-serif text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[.98] tracking-[-0.03em]">
-            Let's keep your <span className="italic text-peach-deep">little one</span> healthy.
-          </h2>
-
-          <div className="mt-12 space-y-4">
-            <a href={`tel:${CLINIC.phoneTel}`} className="group flex items-center gap-5 rounded-3xl bg-white/[.05] p-5 ring-1 ring-white/10 transition hover:bg-white/10">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-sky text-primary"><Phone size={24} /></span>
-              <span>
-                <span className="block text-xs font-bold uppercase tracking-[.2em] text-white/50">Call us</span>
-                <span className="mt-1 block text-xl font-bold">{CLINIC.phoneDisplay}</span>
-              </span>
-              <ArrowUpRight className="ml-auto text-white/40 transition group-hover:rotate-45 group-hover:text-white" />
-            </a>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CLINIC.mapQuery)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-5 rounded-3xl bg-white/[.05] p-5 ring-1 ring-white/10 transition hover:bg-white/10"
-            >
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-peach text-primary"><MapPin size={24} /></span>
-              <span>
-                <span className="block text-xs font-bold uppercase tracking-[.2em] text-white/50">Visit us</span>
-                <span className="mt-1 block text-lg font-bold leading-snug">
-                  {CLINIC.addressLines[0]}
-                  <br />
-                  {CLINIC.addressLines[1]}
-                </span>
-              </span>
-              <ArrowUpRight className="ml-auto shrink-0 text-white/40 transition group-hover:rotate-45 group-hover:text-white" />
-            </a>
-            <div className="flex items-center gap-5 rounded-3xl bg-white/[.05] p-5 ring-1 ring-white/10">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-butter text-primary"><Clock size={24} /></span>
-              <span>
-                <span className="block text-xs font-bold uppercase tracking-[.2em] text-white/50">Clinic hours</span>
-                <span className="mt-1 block text-xl font-bold">{CLINIC.hours}</span>
-                <span className="block text-sm text-white/50">{CLINIC.closed}</span>
-              </span>
-            </div>
+    <section id="contact" ref={ref} className="bg-paper">
+      <motion.div style={{ scale, borderRadius: radius }} className="grain relative origin-top overflow-hidden bg-ink text-ivory">
+        <div className="pointer-events-none absolute -left-40 bottom-0 h-[36rem] w-[36rem] rounded-full bg-gold/10 blur-[120px]" />
+        <div className="relative mx-auto max-w-[1400px] px-5 py-28 md:px-10 md:py-40">
+          <Label n="04" light>Appointments</Label>
+          <div className="mt-10 grid gap-16 lg:grid-cols-12 lg:items-end">
+            <h2 className="font-serif text-[clamp(3.4rem,9vw,9rem)] leading-[.88] tracking-[-0.02em] lg:col-span-8">
+              <Reveal>Let's keep your</Reveal>
+              <Reveal delay={0.1} className="italic text-gold-soft">little one well.</Reveal>
+            </h2>
+            <FadeUp className="flex flex-col items-start gap-6 lg:col-span-4 lg:items-end">
+              <Magnetic
+                href={whatsappUrl()}
+                className="grid h-44 w-44 place-items-center rounded-full bg-gold text-center text-sm font-semibold leading-snug text-ink transition-colors duration-500 hover:bg-ivory md:h-52 md:w-52"
+              >
+                <span>Book on<br /><span className="font-serif text-3xl italic">WhatsApp</span><br />↗</span>
+              </Magnetic>
+              <p className="max-w-xs text-sm text-ivory/55 lg:text-right">Send us a message with your child's details — we'll confirm your slot.</p>
+            </FadeUp>
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-3xl ring-1 ring-white/10">
-            <iframe
-              title="Paithal Clinic location"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(CLINIC.mapQuery)}&output=embed`}
-              className="h-56 w-full grayscale invert-[.9] hue-rotate-180"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+          <div className="mt-24 grid border-t border-ivory/15 md:grid-cols-3">
+            <Info k="Call" href={`tel:${CLINIC.phoneTel}`}>
+              <span className="font-serif text-3xl">{CLINIC.phoneDisplay}</span>
+            </Info>
+            <Info k="Visit" href={mapsLink}>
+              <span className="font-serif text-2xl leading-snug">{CLINIC.addressLines[0]},<br />{CLINIC.addressLines[1]}</span>
+            </Info>
+            <Info k="Hours">
+              <span className="font-serif text-3xl">Mon–Sat · 5–7 PM</span>
+              <span className="mt-2 block text-sm text-ivory/50">Sunday closed · Mornings at {EXPERIENCE.current.hospital}, 9:30 AM – 1 PM</span>
+            </Info>
           </div>
+
+          <p className="mt-10 text-xs text-ivory/35">For emergencies, please go to the nearest hospital immediately.</p>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-dark self-start rounded-[40px] p-7 shadow-2xl md:p-10 lg:sticky lg:top-28"
-        >
-          <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#25D366]"><MessageCircle size={22} /></span>
-            <div>
-              <h3 className="font-serif text-3xl font-semibold">Book an appointment</h3>
-              <p className="text-sm text-white/55">Message us on WhatsApp — we'll confirm your slot.</p>
-            </div>
-          </div>
-          <div className="mt-8 rounded-3xl bg-white/[.06] p-6 ring-1 ring-white/10">
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-white/50">Your message will say</p>
-            <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-white/80">{WHATSAPP_TEXT}</p>
-          </div>
-          <a
-            href={whatsappUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group mt-6 flex items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-4 text-base font-bold text-white shadow-xl shadow-[#25D366]/25 transition hover:-translate-y-0.5"
-          >
-            <MessageCircle size={20} /> Book on WhatsApp
-            <ArrowUpRight size={18} className="transition-transform group-hover:rotate-45" />
-          </a>
-          <a href={`tel:${CLINIC.phoneTel}`} className="mt-3 flex items-center justify-center gap-2 rounded-2xl py-4 text-sm font-bold text-white/80 ring-1 ring-white/15 hover:bg-white/5">
-            <Phone size={16} /> Or call {CLINIC.phoneDisplay}
-          </a>
-          <p className="mt-5 text-center text-xs text-white/40">For emergencies, please go to the nearest hospital immediately.</p>
-        </motion.div>
-      </div>
+      </motion.div>
     </section>
+  );
+}
+
+function Info({ k, href, children }: { k: string; href?: string; children: ReactNode }) {
+  const inner = (
+    <>
+      <span className="eyebrow flex items-center justify-between text-ivory/45">
+        {k} {href && <span className="text-base transition-transform duration-500 group-hover:rotate-45">↗</span>}
+      </span>
+      <span className="mt-6 block">{children}</span>
+    </>
+  );
+  const cls = 'group block border-b border-ivory/15 py-10 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0';
+  return href ? (
+    <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={`${cls} transition-colors hover:text-gold-soft`}>{inner}</a>
+  ) : (
+    <div className={cls}>{inner}</div>
   );
 }
 
@@ -158,35 +96,34 @@ export function Footer() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-40%', '0%']);
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-50%', '0%']);
 
   return (
-    <footer ref={ref} className="relative overflow-hidden bg-primary pt-16 text-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 md:flex-row md:items-center md:justify-between md:px-8">
-        <div className="flex items-center gap-3">
-          <img src={CLINIC.logo} alt="" className="h-12 w-12 object-contain brightness-0 invert" referrerPolicy="no-referrer" />
-          <div>
-            <p className="font-serif text-xl font-semibold">{CLINIC.name}</p>
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-white/50">{CLINIC.doctor} · {CLINIC.credentials}</p>
-          </div>
+    <footer ref={ref} className="overflow-hidden bg-paper pt-20 text-ink">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-5 md:grid-cols-12 md:px-10">
+        <div className="md:col-span-5">
+          <p className="font-serif text-3xl">Paithal <span className="italic">Clinic</span></p>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink/55">
+            Paediatric specialty clinic led by {CLINIC.doctor}, {CLINIC.credentials}. {CLINIC.addressLines.join(', ')}.
+          </p>
         </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/70">
+        <nav className="grid grid-cols-2 gap-3 text-sm md:col-span-4">
           {NAV.map((n) => (
-            <button key={n.id} onClick={() => scrollToId(n.id)} className="hover:text-white">{n.label}</button>
+            <button key={n.id} onClick={() => scrollToId(n.id)} className="w-fit text-ink/60 transition-colors hover:text-ink">{n.label}</button>
           ))}
         </nav>
+        <div className="space-y-3 text-sm md:col-span-3">
+          <a href={`tel:${CLINIC.phoneTel}`} className="block text-ink/60 hover:text-ink">{CLINIC.phoneDisplay}</a>
+          <button onClick={openWhatsApp} className="block text-ink/60 hover:text-ink">WhatsApp ↗</button>
+        </div>
       </div>
-      <motion.p
-        style={{ y }}
-        aria-hidden
-        className="mt-10 select-none whitespace-nowrap text-center font-serif text-[19vw] font-semibold italic leading-[.8] tracking-[-0.05em] text-white/[.08]"
-      >
+      <motion.p style={{ y }} aria-hidden className="mt-16 select-none whitespace-nowrap text-center font-serif text-[23vw] italic leading-[.78] tracking-[-0.03em] text-ink">
         Paithal
       </motion.p>
-      <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-white/50 md:flex-row md:justify-between md:px-8">
-          <p>© {new Date().getFullYear()} {CLINIC.name}, Cherthala. All rights reserved.</p>
-          <p>Reg. No: {CLINIC.regNo}</p>
+      <div className="border-t hairline">
+        <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-2 px-5 py-6 text-xs text-ink/45 md:flex-row md:px-10">
+          <p>© {new Date().getFullYear()} Paithal Clinic, Cherthala</p>
+          <p>Reg. No. {CLINIC.regNo}</p>
         </div>
       </div>
     </footer>

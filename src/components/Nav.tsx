@@ -1,140 +1,99 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'motion/react';
-import { Menu, X, Clock, ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { CLINIC, NAV, openWhatsApp } from '../data';
 import { scrollToId } from '../smooth';
+import { EASE } from './ui';
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
-  const [active, setActive] = useState('home');
-  const { scrollY, scrollYProgress } = useScroll();
+  const [hidden, setHidden] = useState(false);
+  const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setSolid(y > 40);
-    setHidden(y > prev && y > 600 && !open);
+    setSolid(y > window.innerHeight * 0.85);
+    setHidden(y > prev && y > 400 && !open);
   });
 
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    NAV.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  const go = (id: string) => {
-    setOpen(false);
-    scrollToId(id);
-  };
+  const go = (id: string) => { setOpen(false); scrollToId(id); };
+  const dark = !solid && !open;
 
   return (
     <>
-      <motion.div
-        style={{ scaleX: scrollYProgress }}
-        className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-gradient-to-r from-sky-deep via-lilac-deep to-peach-deep"
-      />
       <motion.header
-        animate={{ y: hidden ? -120 : 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-        className="fixed inset-x-0 top-3 z-50 px-3 md:top-5"
+        animate={{ y: hidden ? '-110%' : 0 }}
+        transition={{ duration: 0.6, ease: EASE }}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid && !open ? 'border-b hairline bg-paper/85 backdrop-blur-xl' : ''}`}
       >
-        <nav
-          className={`mx-auto flex max-w-6xl items-center justify-between rounded-full py-2 pl-2 pr-2 transition-all duration-500 md:pl-3 ${
-            solid ? 'glass shadow-[0_10px_40px_-12px_rgba(29,37,69,.25)]' : 'bg-transparent'
-          }`}
-        >
-          <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-3" aria-label="Paithal Clinic home">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-primary">
-              <img src={CLINIC.logo} alt="" className="h-8 w-8 object-contain brightness-0 invert" referrerPolicy="no-referrer" />
-            </span>
-            <span className="text-left leading-none">
-              <span className="block font-serif text-lg font-semibold tracking-tight text-primary">Paithal Clinic</span>
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[.2em] text-primary/55">{CLINIC.doctor}</span>
+        <nav className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 md:px-10 md:py-5">
+          <button onClick={() => go('home')} className="flex items-center gap-3" aria-label="Paithal Clinic home">
+            <img src={CLINIC.logo} alt="" className={`h-10 w-10 object-contain transition ${dark ? 'brightness-0 invert' : ''}`} referrerPolicy="no-referrer" />
+            <span className={`font-serif text-2xl leading-none transition-colors ${dark ? 'text-ivory' : 'text-ink'}`}>
+              Paithal <span className="italic">Clinic</span>
             </span>
           </button>
 
-          <ul className="relative hidden items-center gap-1 lg:flex">
-            {NAV.map((n) => (
+          <ul className="hidden items-center gap-9 lg:flex">
+            {NAV.slice(1).map((n) => (
               <li key={n.id}>
-                <button
-                  onClick={() => go(n.id)}
-                  className={`relative isolate rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    active === n.id ? 'text-white' : 'text-primary/70 hover:text-primary'
-                  }`}
-                >
-                  {active === n.id && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-primary"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    />
-                  )}
+                <button onClick={() => go(n.id)} className={`group relative text-[13px] font-medium tracking-wide transition-colors ${dark ? 'text-ivory/80 hover:text-ivory' : 'text-ink/70 hover:text-ink'}`}>
                   {n.label}
+                  <span className="absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100" />
                 </button>
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-2 rounded-full bg-white/70 px-4 py-2.5 text-xs font-bold text-primary ring-1 ring-primary/10 xl:flex">
-              <Clock size={14} /> {CLINIC.hours}
-            </span>
+          <div className="flex items-center gap-3">
             <button
               onClick={openWhatsApp}
-              className="group hidden items-center gap-1.5 rounded-full bg-peach-deep px-5 py-3 text-sm font-bold text-white shadow-lg shadow-peach-deep/30 transition hover:-translate-y-0.5 md:flex"
+              className={`hidden rounded-full border px-6 py-3 text-[13px] font-semibold tracking-wide transition-all duration-500 md:block ${
+                dark ? 'border-ivory/40 text-ivory hover:bg-ivory hover:text-ink' : 'border-ink bg-ink text-ivory hover:border-gold hover:bg-gold'
+              }`}
             >
-              Book visit
-              <ArrowUpRight size={16} className="transition-transform group-hover:rotate-45" />
+              Book appointment
             </button>
-            <button
-              onClick={() => setOpen((o) => !o)}
-              className="grid h-11 w-11 place-items-center rounded-full bg-primary text-white lg:hidden"
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-            >
-              {open ? <X size={20} /> : <Menu size={20} />}
+            <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} className={`relative z-50 flex h-11 w-11 flex-col items-center justify-center gap-1.5 lg:hidden ${dark || open ? 'text-ivory' : 'text-ink'}`}>
+              <motion.span animate={{ rotate: open ? 45 : 0, y: open ? 3.5 : 0 }} className="h-px w-6 bg-current" />
+              <motion.span animate={{ rotate: open ? -45 : 0, y: open ? -3.5 : 0 }} className="h-px w-6 bg-current" />
             </button>
           </div>
         </nav>
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ duration: 0.25 }}
-              className="glass mx-auto mt-2 max-w-6xl overflow-hidden rounded-[28px] p-3 shadow-2xl lg:hidden"
-            >
-              {NAV.map((n, i) => (
-                <motion.button
-                  key={n.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.04 * i }}
-                  onClick={() => go(n.id)}
-                  className={`flex w-full items-center justify-between rounded-2xl px-5 py-4 text-left font-serif text-2xl ${
-                    active === n.id ? 'bg-primary text-white' : 'text-primary'
-                  }`}
-                >
-                  {n.label}
-                  <ArrowUpRight size={20} />
-                </motion.button>
-              ))}
-              <div className="mt-2 flex items-center gap-2 rounded-2xl bg-butter px-5 py-4 text-sm font-bold text-primary">
-                <Clock size={16} /> {CLINIC.hours}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-6 pb-10 pt-28 text-ivory lg:hidden"
+          >
+            <ul>
+              {NAV.map((n, i) => (
+                <li key={n.id} className="overflow-hidden border-b border-ivory/10">
+                  <motion.button
+                    initial={{ y: '100%' }}
+                    animate={{ y: 0 }}
+                    transition={{ delay: 0.25 + i * 0.06, duration: 0.8, ease: EASE }}
+                    onClick={() => go(n.id)}
+                    className="flex w-full items-baseline justify-between py-4 text-left"
+                  >
+                    <span className="font-serif text-5xl">{n.label}</span>
+                    <span className="font-serif text-lg italic text-gold">0{i + 1}</span>
+                  </motion.button>
+                </li>
+              ))}
+            </ul>
+            <div className="space-y-4">
+              <p className="text-sm text-ivory/60">{CLINIC.hours}</p>
+              <button onClick={openWhatsApp} className="w-full rounded-full bg-gold py-4 font-semibold text-ink">Book appointment on WhatsApp</button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

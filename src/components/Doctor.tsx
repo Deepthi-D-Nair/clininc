@@ -1,133 +1,108 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
-import { Briefcase, Clock, GraduationCap, History, BadgeCheck, ArrowUpRight } from 'lucide-react';
+import { useRef, type ReactNode } from 'react';
+import { motion, useInView, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { CLINIC, EDUCATION, EXPERIENCE, openWhatsApp } from '../data';
-
-const reveal = {
-  initial: { opacity: 0, y: 36 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
-};
+import { EASE, FadeUp, Label, Reveal } from './ui';
 
 export default function Doctor() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-10%', '10%']);
-  const blobY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [120, -160]);
-  const bigY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['30%', '-30%']);
+  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-12%', '12%']);
+  const frame = useRef<HTMLDivElement>(null);
+  const shown = useInView(frame, { once: true, margin: '-15% 0px' });
+  const nameX = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['8%', '-18%']);
 
   return (
-    <section id="doctor" ref={ref} className="relative overflow-hidden bg-white py-24 md:py-36">
-      {/* giant parallax wordmark */}
-      <motion.div
-        style={{ y: bigY }}
+    <section id="doctor" ref={ref} className="relative overflow-hidden bg-ivory py-28 md:py-40">
+      <motion.p
+        style={{ x: nameX }}
         aria-hidden
-        className="text-outline pointer-events-none absolute -right-10 top-10 select-none font-serif text-[22vw] font-bold italic leading-none opacity-[.07]"
+        className="pointer-events-none absolute left-0 top-16 select-none whitespace-nowrap font-serif text-[20vw] italic leading-none text-ink/[.04]"
       >
-        Neethu
-      </motion.div>
+        Dr. Neethu Mohan
+      </motion.p>
 
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-5 md:px-8 lg:grid-cols-12 lg:gap-16">
-        {/* Sticky portrait with inner parallax */}
+      <div className="relative mx-auto grid max-w-[1400px] gap-16 px-5 md:px-10 lg:grid-cols-12 lg:gap-20">
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-28">
-            <motion.div style={{ y: blobY }} className="absolute -left-10 top-10 -z-0 h-56 w-56 rounded-full bg-lilac blur-2xl" />
-            <motion.div {...reveal} className="relative overflow-hidden rounded-[44px] rounded-bl-[140px] bg-sky shadow-[0_40px_80px_-30px_rgba(29,37,69,.4)]">
-              <div className="aspect-[4/5] overflow-hidden">
-                <motion.img
-                  style={{ y: imgY, scale: 1.2 }}
-                  src={CLINIC.doctorImage}
-                  alt={CLINIC.doctor}
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div className="glass absolute inset-x-4 bottom-4 flex items-center justify-between rounded-3xl p-4">
-                <div>
-                  <p className="font-serif text-xl font-semibold text-primary">{CLINIC.doctor}</p>
-                  <p className="text-xs font-bold uppercase tracking-[.16em] text-primary/60">Consultant Paediatrician</p>
-                </div>
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-mint text-mint-deep">
-                  <BadgeCheck size={22} />
-                </span>
+          <div ref={frame} className="lg:sticky lg:top-28">
+            <motion.div
+              initial={{ clipPath: 'inset(100% 0 0 0)' }}
+              animate={shown || reduce ? { clipPath: 'inset(0% 0 0 0)' } : {}}
+              transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1] }}
+              className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-navy"
+            >
+              <motion.img
+                style={{ y: imgY, scale: 1.25 }}
+                src={CLINIC.doctorImage}
+                alt={CLINIC.doctor}
+                className="h-full w-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-6 pt-20 text-ivory">
+                <p className="eyebrow text-ivory/60">Reg. No. {CLINIC.regNo}</p>
               </div>
             </motion.div>
           </div>
         </div>
 
-        {/* Scrolling content */}
-        <div className="lg:col-span-7">
-          <motion.span {...reveal} className="block text-xs font-bold uppercase tracking-[.25em] text-peach-deep">
-            The specialist
-          </motion.span>
-          <motion.h2 {...reveal} className="mt-5 font-serif text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[.98] tracking-[-0.03em] text-primary">
-            Meet {CLINIC.doctor}
-          </motion.h2>
-          <motion.div {...reveal} className="mt-6 flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-sky px-4 py-2 text-sm font-bold text-primary">{CLINIC.credentials}</span>
-            <span className="rounded-full bg-cream px-4 py-2 text-sm font-bold text-primary/70 ring-1 ring-primary/10">Reg. No: {CLINIC.regNo}</span>
-          </motion.div>
-          <motion.blockquote {...reveal} className="mt-10 border-l-4 border-peach-deep pl-6 font-serif text-2xl italic leading-snug text-primary/80 md:text-3xl">
-            “Dedicated to providing compassionate, evidence-based care that nurtures the health and happiness of every child.”
-          </motion.blockquote>
+        <div className="lg:col-span-7 lg:pt-10">
+          <Label n="02">The specialist</Label>
+          <h2 className="mt-8 font-serif text-[clamp(3.2rem,7vw,6.5rem)] leading-[.92] tracking-[-0.02em] text-ink">
+            <Reveal>Dr. Neethu</Reveal>
+            <Reveal delay={0.1} className="italic text-gold">Mohan</Reveal>
+          </h2>
+          <FadeUp delay={0.2}>
+            <p className="eyebrow mt-8 text-ink/60">{CLINIC.credentials} · Consultant Paediatrician</p>
+            <blockquote className="mt-10 max-w-xl font-serif text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.2] text-ink/85">
+              “Dedicated to providing compassionate, evidence-based care that nurtures the health and happiness of every child.”
+            </blockquote>
+          </FadeUp>
 
-          <div className="mt-14 grid gap-5 md:grid-cols-2">
-            <motion.div {...reveal} className="relative overflow-hidden rounded-[32px] bg-primary p-8 text-white md:col-span-2">
-              <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sky-deep/30 blur-2xl" />
-              <div className="relative flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-white/60">
-                <Briefcase size={16} /> Current practice
-              </div>
-              <p className="relative mt-5 font-serif text-3xl font-semibold">{EXPERIENCE.current.role}</p>
-              <p className="relative mt-1 text-lg text-white/75">{EXPERIENCE.current.hospital}</p>
-              <div className="relative mt-6 inline-flex items-center gap-3 rounded-2xl bg-white/10 px-5 py-3 text-sm font-semibold">
-                <Clock size={16} className="text-butter" /> {EXPERIENCE.current.hours}
-              </div>
-            </motion.div>
-
-            <motion.div {...reveal} className="rounded-[32px] bg-cream p-8">
-              <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-primary/60">
-                <History size={16} /> Previous experience
-              </div>
-              <ul className="mt-6 space-y-3">
-                {EXPERIENCE.previous.map((p) => (
-                  <li key={p} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 font-semibold text-primary shadow-sm">
-                    <span className="h-2 w-2 rounded-full bg-peach-deep" /> {p}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-
-            <motion.div {...reveal} className="rounded-[32px] bg-butter p-8">
-              <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-primary/60">
-                <GraduationCap size={16} /> Qualifications
-              </div>
-              <ol className="relative mt-6 space-y-6 border-l-2 border-primary/15 pl-6">
-                {EDUCATION.map((e) => (
-                  <li key={e.degree} className="relative">
-                    <span className="absolute -left-[33px] top-1 h-4 w-4 rounded-full border-4 border-butter bg-primary" />
-                    <p className="font-serif text-2xl font-semibold text-primary">{e.degree}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-primary/70">{e.institution}</p>
-                    <p className="mt-1 text-xs font-bold uppercase tracking-[.16em] text-primary/50">{e.batch}</p>
-                  </li>
-                ))}
-              </ol>
-            </motion.div>
+          <div className="mt-20 space-y-16">
+            <Block title="Current practice">
+              <Row a={EXPERIENCE.current.role} b={EXPERIENCE.current.hospital} c="Mornings" />
+            </Block>
+            <Block title="Qualifications">
+              {EDUCATION.map((e) => <Row key={e.degree} a={e.degree} b={e.institution} c={e.batch.replace(' Batch', '')} />)}
+            </Block>
+            <Block title="Previous experience">
+              {EXPERIENCE.previous.map((p) => <Row key={p} a={p} b="Paediatrics" />)}
+            </Block>
           </div>
 
-          <motion.button
-            {...reveal}
-            onClick={openWhatsApp}
-            className="group mt-12 flex items-center gap-3 rounded-full bg-primary py-2 pl-7 pr-2 font-bold text-white transition hover:-translate-y-0.5"
-          >
-            Consult Dr. Neethu
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-peach-deep transition-transform group-hover:rotate-45">
-              <ArrowUpRight size={20} />
-            </span>
-          </motion.button>
+          <FadeUp className="mt-16">
+            <button onClick={openWhatsApp} className="group inline-flex items-center gap-5 text-ink">
+              <span className="font-serif text-3xl italic">Consult Dr. Neethu</span>
+              <span className="grid h-14 w-14 place-items-center rounded-full border border-ink/25 transition-all duration-500 group-hover:border-gold group-hover:bg-gold group-hover:text-ivory">↗</span>
+            </button>
+          </FadeUp>
         </div>
       </div>
     </section>
+  );
+}
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <FadeUp>
+      <p className="eyebrow mb-2 text-mist">{title}</p>
+      <div className="border-t hairline">{children}</div>
+    </FadeUp>
+  );
+}
+
+function Row({ a, b, c }: { a: string; b: string; c?: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.8, ease: EASE }}
+      className="group grid grid-cols-12 items-baseline gap-4 border-b hairline py-5 transition-colors hover:bg-paper/60"
+    >
+      <span className="col-span-12 font-serif text-2xl text-ink md:col-span-4">{a}</span>
+      <span className="col-span-9 text-[15px] text-ink/60 md:col-span-6">{b}</span>
+      <span className="col-span-3 text-right font-serif text-lg italic text-gold md:col-span-2">{c}</span>
+    </motion.div>
   );
 }

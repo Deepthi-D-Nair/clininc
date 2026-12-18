@@ -1,89 +1,48 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 
-  /* Brand navy kept from the original site */
-  --color-primary: #1d2545;
-  --color-primary-hover: #2b3768;
-  --color-ink: #141a33;
+  --color-ivory: #f4efe7;
+  --color-paper: #faf7f2;
+  --color-ink: #0c1229;
+  --color-navy: #1d2545;
+  --color-navy-2: #141b36;
+  --color-gold: #c98a5e;
+  --color-gold-soft: #e9c9ae;
+  --color-mist: #8a90a6;
+  --color-line: rgb(12 18 41 / .12);
 
-  /* Soft, kid-friendly companion palette */
-  --color-cream: #fbf7f1;
-  --color-sky: #cfe6ff;
-  --color-sky-deep: #5aa2f0;
-  --color-peach: #ffd9c7;
-  --color-peach-deep: #ff8a5c;
-  --color-mint: #c9f0de;
-  --color-mint-deep: #2fb57f;
-  --color-butter: #fff0b8;
-  --color-butter-deep: #f2b705;
-  --color-lilac: #e5dcff;
-  --color-lilac-deep: #7b61ff;
-
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-spin-slow: spin 26s linear infinite;
+  --ease-lux: cubic-bezier(.22, 1, .36, 1);
+  --animate-marquee: marquee 50s linear infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-14px) rotate(3deg); }
-  }
 }
 
 @layer base {
-  html {
-    background: var(--color-cream);
-    color: var(--color-ink);
-    -webkit-font-smoothing: antialiased;
-  }
+  html { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-stopped { overflow: hidden; }
-
-  ::selection { background: var(--color-peach); color: var(--color-ink); }
-
-  h1, h2, h3 { font-variation-settings: "SOFT" 100, "WONK" 0; }
+  ::selection { background: var(--color-gold); color: #fff; }
+  @media (pointer: fine) { .has-cursor, .has-cursor * { cursor: none !important; } }
 }
 
 @layer utilities {
   .grain::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: .06;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: .07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .glass {
-    background: rgb(255 255 255 / .62);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgb(255 255 255 / .7);
-  }
-  .glass-dark {
-    background: rgb(20 26 51 / .55);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid rgb(255 255 255 / .1);
-  }
-  .text-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--stroke, #1d2545);
-  }
+  .eyebrow { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; font-weight: 600; }
+  .hairline { border-color: var(--color-line); }
+  .outline-text { color: transparent; -webkit-text-stroke: 1px var(--stroke, rgb(244 239 231 / .5)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important;
-  }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }

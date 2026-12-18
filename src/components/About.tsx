@@ -1,102 +1,63 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
-import { ShieldCheck, Baby, HeartPulse } from 'lucide-react';
-import { SERVICES } from '../data';
+import { Counter, FadeUp, Label } from './ui';
 
 const STATEMENT =
-  'Paithal Clinic is a paediatric specialty clinic in Cherthala, Alappuzha, led by Dr. Neethu Mohan. Every visit is defined by professionalism, empathy and expertise — so your child feels safe, and you leave confident.';
+  'A paediatric specialty clinic in Cherthala, where every visit is defined by professionalism, empathy and expertise — so your child feels safe, and you leave with confidence.';
 
-function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.14, 1]);
-  return (
-    <span className="relative mr-[.28em] inline-block">
-      <motion.span style={{ opacity }}>{children}</motion.span>
-    </span>
-  );
+function Word({ w, p, r }: { w: string; p: MotionValue<number>; r: [number, number] }) {
+  const opacity = useTransform(p, r, [0.12, 1]);
+  return <motion.span style={{ opacity }} className="mr-[.24em] inline-block">{w}</motion.span>;
 }
 
-export function Marquee() {
-  const items = [...SERVICES.map((s) => s.title), 'Newborn checkups', 'Evidence-based care'];
-  return (
-    <div className="relative -mt-6 rotate-[-2deg] bg-primary py-5 text-white shadow-xl">
-      <div className="flex overflow-hidden">
-        <div className="animate-marquee flex shrink-0 items-center gap-10 whitespace-nowrap pr-10">
-          {[...items, ...items].map((t, i) => (
-            <span key={i} className="flex items-center gap-10 font-serif text-2xl italic md:text-3xl">
-              {t}
-              <span className="text-peach-deep not-italic">✦</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+const STATS = [
+  { n: 5, s: '+', label: 'Years of paediatric practice' },
+  { n: 6, s: '', label: 'Specialised child-care services' },
+  { n: 6, s: '', label: 'Days a week — evening OPD' },
+  { n: 2, s: '', label: 'Degrees — MBBS & DNB Paediatrics' },
+];
+
+const VALUES = [
+  { t: 'Five-star rated', d: 'Highly recommended paediatric care in the region.' },
+  { t: 'Child-friendly', d: 'A warm environment designed to make children feel safe.' },
+  { t: 'Ethical care', d: 'Transparent and evidence-based medical treatments.' },
+];
 
 export default function About() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] });
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.4'] });
   const words = STATEMENT.split(' ');
 
-  const cards = [
-    {
-      title: '5-Star Rated',
-      desc: 'Highly recommended paediatric care in the region.',
-      icon: ShieldCheck,
-      cls: 'bg-sky md:col-span-2',
-      iconCls: 'bg-white text-sky-deep',
-    },
-    {
-      title: 'Child friendly',
-      desc: 'A warm environment designed to make children feel safe.',
-      icon: Baby,
-      cls: 'bg-peach',
-      iconCls: 'bg-white text-peach-deep',
-    },
-    {
-      title: 'Ethical care',
-      desc: 'Transparent and evidence-based medical treatments.',
-      icon: HeartPulse,
-      cls: 'bg-mint',
-      iconCls: 'bg-white text-mint-deep',
-    },
-  ];
-
   return (
-    <section id="about" className="relative overflow-hidden bg-cream pb-24 pt-28 md:pb-32 md:pt-40">
-      <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <span className="text-xs font-bold uppercase tracking-[.25em] text-peach-deep">Who we are</span>
-        <div ref={ref} className="mt-6">
-          <p className="font-serif text-[clamp(1.85rem,4.4vw,3.6rem)] font-medium leading-[1.12] tracking-[-0.02em] text-primary">
-            {words.map((w, i) => {
-              const start = i / words.length;
-              return (
-                <Word key={i} progress={scrollYProgress} range={[start, start + 1 / words.length]}>
-                  {w}
-                </Word>
-              );
-            })}
+    <section id="about" className="relative bg-paper pb-28 pt-32 md:pb-40 md:pt-44">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-10">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-3"><Label n="01">The clinic</Label></div>
+          <p ref={ref} className="font-serif text-[clamp(2rem,4.6vw,4.4rem)] leading-[1.05] tracking-[-0.01em] text-ink md:col-span-9">
+            {words.map((w, i) => (
+              <Word key={i} w={w} p={scrollYProgress} r={[i / words.length, (i + 1) / words.length]} />
+            ))}
           </p>
         </div>
 
-        <div className="mt-20 grid gap-5 md:grid-cols-4">
-          {cards.map((c, i) => (
-            <motion.div
-              key={c.title}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -6 }}
-              className={`group relative isolate overflow-hidden rounded-[36px] p-8 md:p-10 ${c.cls}`}
-            >
-              <span className={`grid h-14 w-14 place-items-center rounded-2xl shadow-sm transition-transform group-hover:rotate-[-8deg] group-hover:scale-110 ${c.iconCls}`}>
-                <c.icon size={26} />
-              </span>
-              <h3 className="mt-10 font-serif text-3xl font-semibold text-primary">{c.title}</h3>
-              <p className="mt-3 max-w-sm text-base leading-relaxed text-primary/70">{c.desc}</p>
-              <span className="pointer-events-none absolute -z-10 -bottom-10 -right-10 h-40 w-40 rounded-full bg-white/40 transition-transform duration-700 group-hover:scale-150" />
-            </motion.div>
+        <div className="mt-24 grid grid-cols-2 border-t hairline md:mt-32 md:grid-cols-4">
+          {STATS.map((s, i) => (
+            <FadeUp key={s.label} delay={i * 0.08} className={`border-b hairline py-8 pr-6 md:border-b-0 md:py-10 ${i % 2 === 0 ? 'border-r md:border-r' : 'md:border-r'} ${i === 3 ? 'md:border-r-0' : ''} ${i > 0 ? 'md:pl-8' : ''} ${i % 2 === 1 ? 'pl-6 md:pl-8' : ''}`}>
+              <p className="font-serif text-6xl leading-none text-ink md:text-7xl">
+                <Counter to={s.n} suffix={s.s} />
+              </p>
+              <p className="mt-4 max-w-[14rem] text-sm leading-relaxed text-mist">{s.label}</p>
+            </FadeUp>
+          ))}
+        </div>
+
+        <div className="mt-24 grid gap-px overflow-hidden rounded-[28px] bg-line md:mt-32 md:grid-cols-3">
+          {VALUES.map((v, i) => (
+            <FadeUp key={v.t} delay={i * 0.1} className="group relative bg-ivory p-10 transition-colors duration-700 hover:bg-ink md:p-12">
+              <span className="font-serif text-lg italic text-gold">0{i + 1}</span>
+              <h3 className="mt-16 font-serif text-4xl text-ink transition-colors duration-700 group-hover:text-ivory">{v.t}</h3>
+              <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-ink/60 transition-colors duration-700 group-hover:text-ivory/60">{v.d}</p>
+            </FadeUp>
           ))}
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Lock, LogOut, MessageCircle,
   Phone, RefreshCw, Search, Trash2, UserX, X, Download,
@@ -235,7 +235,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   );
 }
 
-function IconBtn({ children, onClick, title, cls }: { children: React.ReactNode; onClick: () => void; title: string; cls: string }) {
+function IconBtn({ children, onClick, title, cls }: { children: ReactNode; onClick: () => void; title: string; cls: string }) {
   return <button title={title} onClick={onClick} className={`grid h-9 w-9 place-items-center rounded-full text-primary ${cls}`}>{children}</button>;
 }
 
