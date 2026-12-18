@@ -4,7 +4,12 @@ Paediatric clinic website and online booking system for **Paithal Clinic, Cherth
 
 React 19 · Vite · Tailwind v4 · Motion · Lenis · Express
 
-## What's inside
+## Current setup
+All **Book** buttons open WhatsApp (+91 85472 25042) with a pre-filled appointment message. The site is fully static: `npm run build` → deploy `dist/` anywhere (Netlify, Vercel, GitHub Pages, Hostinger…).
+
+The online booking system + admin dashboard below is **built but switched off**. To enable it later, put `<Booking />` back in `src/components/Contact.tsx` and run with `npm run server:start` on a Node host.
+
+## What's inside (booking system — currently off)
 | Part | URL | What it does |
 |---|---|---|
 | Website | `/` | Parallax new-gen site |
@@ -16,14 +21,15 @@ React 19 · Vite · Tailwind v4 · Motion · Lenis · Express
 ```bash
 npm install
 cp .env.example .env      # then set ADMIN_PASSWORD
-npm run dev               # http://localhost:3000  (admin: /admin)
+npm run dev               # website only
+npm run server:dev        # with booking API + /admin
 ```
 
 ## Deploy
 Needs a Node host (not static hosting such as GitHub Pages), e.g. Render, Railway, a VPS, or Google Cloud Run.
 ```bash
 npm install && npm run build
-npm start
+npm run server:start
 ```
 Environment variables: `ADMIN_PASSWORD` (required), `PORT`, `DATA_DIR`.
 Appointments are saved in `DATA_DIR/appointments.json` — put `DATA_DIR` on a **persistent disk** and back it up.

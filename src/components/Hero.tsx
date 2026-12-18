@@ -8,7 +8,7 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Clock, GraduationCap, Sparkles, Star } from 'lucide-react';
-import { CLINIC } from '../data';
+import { CLINIC, openWhatsApp } from '../data';
 import { scrollToId } from '../smooth';
 
 const WORDS = ['Expert', 'care', 'for'];
@@ -127,7 +127,7 @@ export default function Hero() {
             className="mt-9 flex flex-wrap items-center gap-3"
           >
             <button
-              onClick={() => scrollToId('contact')}
+              onClick={openWhatsApp}
               className="group flex items-center gap-3 rounded-full bg-primary py-2 pl-7 pr-2 text-base font-bold text-white shadow-xl shadow-primary/25 transition hover:-translate-y-0.5"
             >
               Book an appointment

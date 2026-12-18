@@ -1,8 +1,7 @@
 import { useRef } from 'react';
-import Booking from './Booking';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
-import { Phone, MapPin, Clock, ArrowUpRight, Hospital } from 'lucide-react';
-import { CLINIC, EXPERIENCE, NAV } from '../data';
+import { Phone, MapPin, Clock, ArrowUpRight, Hospital, MessageCircle } from 'lucide-react';
+import { CLINIC, EXPERIENCE, NAV, WHATSAPP_TEXT, whatsappUrl } from '../data';
 import { scrollToId } from '../smooth';
 
 export function HoursBand() {
@@ -125,7 +124,30 @@ export default function Contact() {
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="glass-dark self-start rounded-[40px] p-7 shadow-2xl md:p-10 lg:sticky lg:top-28"
         >
-          <Booking />
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#25D366]"><MessageCircle size={22} /></span>
+            <div>
+              <h3 className="font-serif text-3xl font-semibold">Book an appointment</h3>
+              <p className="text-sm text-white/55">Message us on WhatsApp — we'll confirm your slot.</p>
+            </div>
+          </div>
+          <div className="mt-8 rounded-3xl bg-white/[.06] p-6 ring-1 ring-white/10">
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-white/50">Your message will say</p>
+            <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-white/80">{WHATSAPP_TEXT}</p>
+          </div>
+          <a
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-6 flex items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-4 text-base font-bold text-white shadow-xl shadow-[#25D366]/25 transition hover:-translate-y-0.5"
+          >
+            <MessageCircle size={20} /> Book on WhatsApp
+            <ArrowUpRight size={18} className="transition-transform group-hover:rotate-45" />
+          </a>
+          <a href={`tel:${CLINIC.phoneTel}`} className="mt-3 flex items-center justify-center gap-2 rounded-2xl py-4 text-sm font-bold text-white/80 ring-1 ring-white/15 hover:bg-white/5">
+            <Phone size={16} /> Or call {CLINIC.phoneDisplay}
+          </a>
+          <p className="mt-5 text-center text-xs text-white/40">For emergencies, please go to the nearest hospital immediately.</p>
         </motion.div>
       </div>
     </section>

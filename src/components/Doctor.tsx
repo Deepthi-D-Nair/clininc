@@ -1,8 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { Briefcase, Clock, GraduationCap, History, BadgeCheck, ArrowUpRight } from 'lucide-react';
-import { CLINIC, EDUCATION, EXPERIENCE } from '../data';
-import { scrollToId } from '../smooth';
+import { CLINIC, EDUCATION, EXPERIENCE, openWhatsApp } from '../data';
 
 const reveal = {
   initial: { opacity: 0, y: 36 },
@@ -119,7 +118,7 @@ export default function Doctor() {
 
           <motion.button
             {...reveal}
-            onClick={() => scrollToId('contact')}
+            onClick={openWhatsApp}
             className="group mt-12 flex items-center gap-3 rounded-full bg-primary py-2 pl-7 pr-2 font-bold text-white transition hover:-translate-y-0.5"
           >
             Consult Dr. Neethu

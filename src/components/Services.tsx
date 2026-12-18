@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import { SERVICES, type Service } from '../data';
-import { scrollToId } from '../smooth';
+import { SERVICES, type Service, openWhatsApp } from '../data';
 
 function Card({ s, i }: { s: Service; i: number }) {
   return (
@@ -38,7 +37,7 @@ function Intro() {
         </p>
       </div>
       <button
-        onClick={() => scrollToId('contact')}
+        onClick={openWhatsApp}
         className="group mt-10 flex w-fit items-center gap-3 rounded-full bg-white py-2 pl-7 pr-2 font-bold text-primary"
       >
         Book a consultation

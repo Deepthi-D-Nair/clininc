@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'motion/react';
 import { Menu, X, Clock, ArrowUpRight } from 'lucide-react';
-import { CLINIC, NAV } from '../data';
+import { CLINIC, NAV, openWhatsApp } from '../data';
 import { scrollToId } from '../smooth';
 
 export default function Nav() {
@@ -87,7 +87,7 @@ export default function Nav() {
               <Clock size={14} /> {CLINIC.hours}
             </span>
             <button
-              onClick={() => go('contact')}
+              onClick={openWhatsApp}
               className="group hidden items-center gap-1.5 rounded-full bg-peach-deep px-5 py-3 text-sm font-bold text-white shadow-lg shadow-peach-deep/30 transition hover:-translate-y-0.5 md:flex"
             >
               Book visit

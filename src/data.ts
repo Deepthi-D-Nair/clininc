@@ -124,3 +124,7 @@ export const NAV = [
   { label: 'Services', id: 'services' },
   { label: 'Contact', id: 'contact' },
 ];
+
+export const WHATSAPP_TEXT = `Hello ${CLINIC.name}, I would like to book an appointment with ${CLINIC.doctor} for my child.\n\nParent's name:\nChild's name & age:\nPreferred day:\nReason for visit:`;
+export const whatsappUrl = (text = WHATSAPP_TEXT) => `https://wa.me/${CLINIC.whatsapp}?text=${encodeURIComponent(text)}`;
+export const openWhatsApp = () => window.open(whatsappUrl(), '_blank', 'noopener,noreferrer');
