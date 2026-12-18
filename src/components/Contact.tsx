@@ -1,6 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef } from 'react';
+import Booking from './Booking';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
-import { Phone, MapPin, Clock, MessageCircle, Send, ArrowUpRight, Hospital } from 'lucide-react';
+import { Phone, MapPin, Clock, ArrowUpRight, Hospital } from 'lucide-react';
 import { CLINIC, EXPERIENCE, NAV } from '../data';
 import { scrollToId } from '../smooth';
 
@@ -58,28 +59,6 @@ export function HoursBand() {
 }
 
 export default function Contact() {
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [child, setChild] = useState('');
-  const [msg, setMsg] = useState('');
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const text = [
-      `Hello ${CLINIC.name}, I'd like to book an appointment with ${CLINIC.doctor}.`,
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      child && `Child's age: ${child}`,
-      msg && `Concern: ${msg}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
-    window.open(`https://wa.me/${CLINIC.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-  };
-
-  const field =
-    'w-full rounded-2xl bg-white/[.06] px-5 py-4 text-base text-white outline-none ring-1 ring-white/10 transition placeholder:text-white/35 focus:bg-white/10 focus:ring-2 focus:ring-butter';
-
   return (
     <section id="contact" className="relative overflow-hidden bg-ink py-24 text-white md:py-32">
       <div className="pointer-events-none absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-sky-deep/20 blur-3xl" />
@@ -146,39 +125,7 @@ export default function Contact() {
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="glass-dark self-start rounded-[40px] p-7 shadow-2xl md:p-10 lg:sticky lg:top-28"
         >
-          <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-mint-deep"><MessageCircle size={22} /></span>
-            <div>
-              <h3 className="font-serif text-3xl font-semibold">Book an appointment</h3>
-              <p className="text-sm text-white/55">Your request opens in WhatsApp, ready to send.</p>
-            </div>
-          </div>
-
-          <form onSubmit={submit} className="mt-8 grid gap-4 sm:grid-cols-2">
-            <label className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-[.18em] text-white/60">Parent's name*</span>
-              <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder="Your name" autoComplete="name" />
-            </label>
-            <label className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-[.18em] text-white/60">Phone*</span>
-              <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={field} placeholder="Phone number" autoComplete="tel" />
-            </label>
-            <label className="space-y-2 sm:col-span-2">
-              <span className="text-xs font-bold uppercase tracking-[.18em] text-white/60">Child's age</span>
-              <input value={child} onChange={(e) => setChild(e.target.value)} className={field} placeholder="e.g. 8 months, 4 years" />
-            </label>
-            <label className="space-y-2 sm:col-span-2">
-              <span className="text-xs font-bold uppercase tracking-[.18em] text-white/60">Message</span>
-              <textarea rows={4} value={msg} onChange={(e) => setMsg(e.target.value)} className={`${field} resize-none`} placeholder="Any specific concerns?" />
-            </label>
-            <button
-              type="submit"
-              className="group mt-2 flex items-center justify-center gap-3 rounded-2xl bg-peach-deep py-4 text-base font-bold text-white shadow-xl shadow-peach-deep/25 transition hover:-translate-y-0.5 sm:col-span-2"
-            >
-              Send request <Send size={18} className="transition-transform group-hover:translate-x-1" />
-            </button>
-          </form>
-          <p className="mt-5 text-center text-xs text-white/40">For emergencies, please go to the nearest hospital immediately.</p>
+          <Booking />
         </motion.div>
       </div>
     </section>

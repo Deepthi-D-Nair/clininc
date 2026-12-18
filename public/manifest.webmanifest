@@ -1,0 +1,27 @@
+{
+  "name": "Paithal Clinic",
+  "short_name": "Paithal",
+  "description": "Book paediatric appointments with Dr. Neethu Mohan, Cherthala.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf7f1",
+  "theme_color": "#1d2545",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book appointment",
+      "url": "/#contact"
+    },
+    {
+      "name": "Admin",
+      "url": "/admin"
+    }
+  ]
+}
